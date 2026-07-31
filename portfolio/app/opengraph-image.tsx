@@ -1,5 +1,8 @@
 import { ImageResponse } from "next/og";
 
+/* Static export: no request to read, resolves fully at build time. */
+export const dynamic = "force-static";
+
 export const alt = "Amaury Nogueira, Data Analytics & Digital Marketing";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";

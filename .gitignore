@@ -25,3 +25,10 @@ portfolio/.env*.local
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# raw personal source assets (CV, LinkedIn export, unprocessed logos) —
+# working files, not part of the deployed site. Kept locally, never tracked.
+Portfolio améliorer Fable 5/
+
+# Claude Code local-only settings (machine-specific permission cache)
+.claude/settings.local.json
