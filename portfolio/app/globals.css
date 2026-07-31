@@ -1,0 +1,283 @@
+@import "tailwindcss";
+
+/*
+  DESIGN TOKENS. This site is dark only, by design: the WebGL entity, the
+  additive particle blending and the contrast of the story all depend on a
+  near-black canvas. One locked accent (electric blue) across the page.
+  Corner-radius rule (documented, applied everywhere):
+    - interactive (buttons/pills/tags) → full pill
+    - containers (cards/media)         → 1rem (rounded-2xl)
+*/
+:root {
+  color-scheme: dark;
+
+  --background: #07080c;
+  --surface: #0d0f15;
+  --surface-2: #151822;
+  --foreground: #f1f3f8;
+  --muted: #9aa3b5;
+  --muted-2: #656e80;
+  --border: #1e222d;
+
+  --accent: #3d7bff;
+  --accent-hover: #5a8dff;
+  --on-accent: #ffffff;
+  --accent-text: #7aa0ff;
+  --accent-soft: rgba(61, 123, 255, 0.14);
+  --accent-border: rgba(61, 123, 255, 0.34);
+
+  --shadow-color: 224 70% 2%;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-2: var(--muted-2);
+  --color-border: var(--border);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-on-accent: var(--on-accent);
+  --color-accent-text: var(--accent-text);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-border: var(--accent-border);
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+
+  --radius-2xl: 1rem;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    /* offset so anchored sections clear the sticky nav */
+    scroll-padding-top: 5.5rem;
+  }
+
+  /* Lenis smooth scroll owns the scrolling when active */
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Consistent, brand-tinted focus ring for keyboard nav (a11y) */
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background-color: var(--accent);
+    color: var(--on-accent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer utilities {
+  /* Seamless marquee: two tracks, each translating a full width. */
+  @keyframes marquee-scroll {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-100%);
+    }
+  }
+  .marquee-track {
+    animation-name: marquee-scroll;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    min-width: max-content;
+  }
+  .marquee:hover .marquee-track {
+    animation-play-state: paused;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee {
+      overflow-x: auto;
+    }
+    .marquee-track {
+      animation: none;
+    }
+    .marquee-track[aria-hidden="true"] {
+      display: none;
+    }
+  }
+
+  /* Animated sheen sweep for the primary CTA */
+  .cta-sheen::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-120%) skewX(-20deg);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.35),
+      transparent
+    );
+    transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+  }
+  .cta-sheen:hover::before {
+    transform: translateX(120%) skewX(-20deg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cta-sheen::before {
+      display: none;
+    }
+  }
+
+  /* Tinted shadow (never pure black on light) */
+  .shadow-elev {
+    box-shadow:
+      0 1px 2px hsl(var(--shadow-color) / 0.06),
+      0 8px 24px -12px hsl(var(--shadow-color) / 0.18);
+  }
+  .shadow-elev-lg {
+    box-shadow:
+      0 2px 4px hsl(var(--shadow-color) / 0.06),
+      0 24px 48px -20px hsl(var(--shadow-color) / 0.28);
+  }
+
+  /*
+    Glass pill (contact footer). Frosted-glass approximation: layered
+    gradient + 1px inner border + inset highlight for a real edge.
+    Falls back to a solid surface when transparency is reduced.
+  */
+  .glass-pill {
+    background: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.07) 0%,
+      rgba(255, 255, 255, 0.02) 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow:
+      0 10px 30px -10px rgba(0, 0, 0, 0.5),
+      inset 0 1px 1px rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    transition:
+      background 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .glass-pill:hover {
+    background: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.13) 0%,
+      rgba(255, 255, 255, 0.04) 100%
+    );
+    border-color: var(--accent-border);
+    box-shadow:
+      0 20px 40px -10px rgba(0, 0, 0, 0.6),
+      inset 0 1px 1px rgba(255, 255, 255, 0.18);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .glass-pill {
+      background: var(--surface-2);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+  }
+
+  /* Metallic gradient text for the closing headline */
+  .text-metal {
+    background: linear-gradient(
+      180deg,
+      var(--foreground) 0%,
+      rgba(241, 243, 248, 0.42) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+
+  /* Faint 60px grid, masked so it never reaches a hard edge */
+  .bg-grid {
+    background-size: 60px 60px;
+    background-image:
+      linear-gradient(to right, rgba(241, 243, 248, 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(241, 243, 248, 0.04) 1px, transparent 1px);
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      #000 30%,
+      #000 70%,
+      transparent
+    );
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      #000 30%,
+      #000 70%,
+      transparent
+    );
+  }
+
+  /* Slow breathing aurora behind the closing invitation */
+  @keyframes aurora-breathe {
+    from {
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 0.55;
+    }
+    to {
+      transform: translate(-50%, -50%) scale(1.12);
+      opacity: 0.9;
+    }
+  }
+  .aurora {
+    background: radial-gradient(
+      circle at 50% 50%,
+      rgba(61, 123, 255, 0.22) 0%,
+      rgba(125, 211, 252, 0.1) 42%,
+      transparent 70%
+    );
+    animation: aurora-breathe 9s ease-in-out infinite alternate;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .aurora {
+      animation: none;
+    }
+  }
+
+  /* Fixed grain overlay — pointer-events none, never on scroll containers */
+  .grain::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    opacity: 0.025;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
